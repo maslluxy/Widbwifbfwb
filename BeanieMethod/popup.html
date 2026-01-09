@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="libs/toastify.min.css" />
+<link rel="stylesheet" href="libs/animate.min.css" />
+<style>
+/* Error container styles */
+#errorContainer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+}
+
+.error-box {
+  background: linear-gradient(135deg, #1a1f2e 0%, #2a1e1e 100%);
+  border: 2px solid #ff4444;
+  border-radius: 16px;
+  padding: 40px;
+  max-width: 500px;
+  text-align: center;
+  box-shadow: 0 0 40px rgba(255, 68, 68, 0.3);
+}
+
+.error-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+
+.error-title {
+  font-size: 28px;
+  font-weight: bold;
+  color: #ff4444;
+  margin-bottom: 16px;
+}
+
+.error-message {
+  font-size: 16px;
+  color: #e6e6e6;
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.error-help {
+  font-size: 14px;
+  color: #999;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 16px;
+  border-radius: 8px;
+  border: 1px solid #333;
+}
+
+.error-help code {
+  color: #66ccff;
+  font-family: monospace;
+  font-size: 13px;
+}
+
+/* Joined badge styles */
+.joined-badge {
+  display: inline-block;
+  background: rgba(46, 204, 113, 0.2);
+  color: #2ecc71;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid rgba(46, 204, 113, 0.3);
+  margin-left: 8px;
+}
+
+.server-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.server-actions button {
+  flex: 1;
+}
+
+.toggle-joined {
+  background: rgba(52, 152, 219, 0.1) !important;
+  color: #3498db !important;
+  border: 1px solid rgba(52, 152, 219, 0.3) !important;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.toggle-joined:hover {
+  background: rgba(52, 152, 219, 0.2) !important;
+  box-shadow: 0 0 16px rgba(52, 152, 219, 0.4) !important;
+}
+
+.join.joined {
+  background: rgba(46, 204, 113, 0.2) !important;
+  border: 1px solid rgba(46, 204, 113, 0.3) !important;
+}
+
+.hidden {
+  display: none !important;
+}
+</style>
+</head>
+<body>
+<!-- Error container (shown when wrong page) -->
+<div id="errorContainer" class="hidden"></div>
+
+<!-- Loading overlay (totals scan) -->
+<div id="loadingOverlay" class="loading hidden">
+<div class="loading-box animate__animated animate__fadeIn">
+<div class="spinner"></div>
+<div id="loadingText" class="loading-title">Loading private servers...</div>
+<div id="liveCount" class="loading-sub">0 found</div>
+<div class="loading-progress-container">
+<div id="progressBar" class="loading-progress-bar"></div>
+</div>
+<button id="skipScan" class="loading-skip">Skip</button>
+</div>
+</div>
+
+<div class="panel animate__animated animate__fadeIn">
+<div class="header"><span>Masploitz</span> Privates Loader</div>
+<div class="stats">
+<div>Total servers: <b id="totalServers">?</b></div>
+<div>Servers with players: <b id="serversWithPlayers">?</b></div>
+<div>Servers with players (no owner inside): <b id="serversWithPlayersNoOwner">?</b></div>
+<div id="pageInfo">Page 1 / ?</div>
+</div>
+<div class="controls">
+<input id="search" placeholder="Search player username" />
+<label class="checkrow">
+<input type="checkbox" id="skipTotals" />
+<span>Skip totals scan</span>
+</label>
+<label class="checkrow">
+<input type="checkbox" id="showOwnerInside" />
+<span>Show servers with owner inside</span>
+</label>
+<label class="checkrow">
+<input type="checkbox" id="onlyOnePlayer" />
+<span>Only show servers with 1 player</span>
+</label>
+<label class="checkrow">
+<input type="checkbox" id="hideJoined" />
+<span>Hide joined servers</span>
+</label>
+</div>
+<div class="buttons">
+<button id="firstPage">First Page</button>
+<button id="refreshCurrent">Refresh Page</button>
+<button id="next">Next Page</button>
+<button id="scanTotalsAgain">Rescan Stats</button>
+<button id="clearJoined" style="background: rgba(231, 76, 60, 0.2); border-color: rgba(231, 76, 60, 0.3); color: #e74c3c;">Clear Joined</button>
+</div>
+<div id="status" class="status">Idle</div>
+<div id="servers" class="servers"></div>
+</div>
+
+<script src="libs/toastify.min.js"></script>
+<script src="libs/howler.min.js"></script>
+<script src="popup.js"></script>
+<script>
+// glow effect for buttons on hover
+document.querySelectorAll("button").forEach(btn => {
+btn.addEventListener("mouseenter", () => {
+btn.style.boxShadow = `0 0 20px var(--glow)`;
+    });
+btn.addEventListener("mouseleave", () => {
+btn.style.boxShadow = `0 0 12px var(--glow)`;
+    });
+  });
+</script>
+</body>
+</html>
